@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Acc"; src: local("FreeSerif Bold Italic"), url("file:///usr/share/fonts/truetype/freefont/FreeSerifBoldItalic.ttf"); }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0E0F12; }
+  body { font-family: "Inter", sans-serif; position: relative; }
+  .scene { position: absolute; inset: 0; opacity: 0; }
+  .dark  { background: #0E0F12; color: #F4F2EC; }
+  .light { background: #F4F2EC; color: #111214; }
+  .gold  { background: #F5B300; color: #111214; }
+  .head { position: absolute; left: 84px; top: 190px; right: 84px; font-weight: 800; font-size: 82px; line-height: 1.08; letter-spacing: -2px; }
+  .w { display: inline-block; opacity: 0; }
+  .acc { font-family: "Acc", serif; font-weight: 700; font-style: italic; letter-spacing: 0; color: #F5B300; font-size: 92px; }
+  .light .acc { color: #C98A00; }
+  .mono { font-family: "JetBrains Mono", monospace; }
+  .card { position: absolute; background: #fff; border-radius: 34px; box-shadow: 0 30px 80px rgba(0,0,0,.18); color: #111214; }
+  .px { position: absolute; }
+  .muted { color: #8A8C92; }
+  .green { color: #12A866; } .red { color: #E5484D; }
+</style>
+</head>
+<body>
+
+<!-- Mascot: pixel candle (reused via <use>) -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <g id="mascot">
+      <!-- wick -->
+      <rect x="7" y="0" width="2" height="3" fill="currentColor"/>
+      <rect x="7" y="15" width="2" height="3" fill="currentColor"/>
+      <!-- body -->
+      <rect x="3" y="3" width="10" height="12" fill="currentColor"/>
+      <!-- eyes -->
+      <rect x="5" y="6" width="2" height="3" style="fill:var(--eye,#0E0F12)"/>
+      <rect x="9" y="6" width="2" height="3" style="fill:var(--eye,#0E0F12)"/>
+      <!-- smile -->
+      <rect x="6" y="11" width="4" height="1" style="fill:var(--eye,#0E0F12)"/>
+      <rect x="5" y="10" width="1" height="1" style="fill:var(--eye,#0E0F12)"/>
+      <rect x="10" y="10" width="1" height="1" style="fill:var(--eye,#0E0F12)"/>
+      <!-- arms -->
+      <rect x="0" y="8" width="3" height="2" fill="currentColor"/>
+      <rect x="13" y="6" width="3" height="2" fill="currentColor"/>
+      <rect x="14" y="4" width="2" height="2" fill="currentColor"/>
+    </g>
+  </defs>
+</svg>
+
+<!-- S1: hook -->
+<section class="scene dark" id="s1">
+  <div class="head"><span class="w">TradingView</span> <span class="w acc">сигнал</span><br><span class="w">медиҳад...</span></div>
+  <svg class="px" id="m1" viewBox="0 0 16 18" style="left:340px; top:760px; width:400px; height:450px; color:#12A866; shape-rendering:crispEdges"><use href="#mascot"/></svg>
+  <div class="px" id="m1floor" style="left:300px; top:1240px; width:480px; height:4px; background:#2A2C31; transform-origin:center"></div>
+  <!-- mini chart -->
+  <svg class="px" id="chart" viewBox="0 0 900 260" style="left:90px; top:1380px; width:900px; height:260px">
+    <polyline id="chartline" fill="none" stroke="#F5B300" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"
+      points="0,220 90,200 170,215 250,160 330,175 420,120 500,140 590,80 680,95 780,40 900,20"/>
+  </svg>
+</section>
+
+<!-- S2: webhook -->
+<section class="scene dark" id="s2">
+  <div class="head"><span class="w">Сигнал —</span> <span class="w">ба</span> <span class="w acc">бот</span><br><span class="w">мерасад</span></div>
+  <div class="card" id="whcard" style="left:90px; top:700px; width:900px; height:640px; padding:48px 52px;">
+    <div style="display:flex; align-items:center; gap:16px; font-size:30px; font-weight:700;">
+      <span style="display:inline-block; width:18px; height:18px; border-radius:50%; background:#12A866"></span>
+      POST /webhook
+      <span class="muted mono" style="margin-left:auto; font-size:24px; font-weight:500">200 OK</span>
+    </div>
+    <div style="height:2px; background:#EEE; margin:30px 0 34px"></div>
+    <pre class="mono" id="json" style="font-size:36px; line-height:1.55; white-space:pre; color:#111214"></pre>
+  </div>
+  <svg class="px" id="m2" viewBox="0 0 16 18" style="left:820px; top:560px; width:144px; height:162px; color:#12A866; shape-rendering:crispEdges"><use href="#mascot"/></svg>
+</section>
+
+<!-- S3: telegram message -->
+<section class="scene light" id="s3">
+  <div class="head"><span class="w">Бот —</span> <span class="w">паёми</span><br><span class="w acc">тайёр</span> <span class="w">месозад</span></div>
+  <div class="card" id="tgcard" style="left:110px; top:640px; width:860px; padding:44px 50px 40px;">
+    <div style="display:flex; align-items:center; gap:22px; margin-bottom:30px">
+      <div style="width:84px; height:84px; border-radius:50%; background:#111214; display:flex; align-items:center; justify-content:center">
+        <svg viewBox="0 0 16 18" style="width:46px; height:52px; color:#12A866; shape-rendering:crispEdges"><use href="#mascot"/></svg>
+      </div>
+      <div>
+        <div style="font-size:34px; font-weight:800">FXDILO</div>
+        <div class="muted" style="font-size:26px">канал · @xdilo1</div>
+      </div>
+      <div class="mono" style="margin-left:auto; font-size:22px; padding:8px 16px; border-radius:12px; background:#F4F2EC; color:#8A8C92">намуна</div>
+    </div>
+    <div id="tglines" style="font-size:38px; line-height:1.6">
+      <div class="tl"><b class="green">●</b> <b>XAUUSD</b> — LONG / BUY</div>
+      <div class="tl muted">━━━━━━━━━━━━━━━</div>
+      <div class="tl"><b>Entry:</b> <span class="mono">2650.40</span></div>
+      <div class="tl"><b>Stop Loss:</b> <span class="mono red">2645.10</span></div>
+      <div class="tl muted">━━━━━━━━━━━━━━━</div>
+      <div class="tl"><b>TP1:</b> <span class="mono green">2653.00</span></div>
+      <div class="tl"><b>TP2:</b> <span class="mono green">2656.50</span></div>
+      <div class="tl"><b>TP3:</b> <span class="mono green">2661.00</span></div>
+      <div class="tl muted" style="font-size:28px; margin-top:12px">Asia/Dushanbe · 1M · FAST SCALP</div>
+    </div>
+  </div>
+</section>
+
+<!-- S4: delivery -->
+<section class="scene light" id="s4">
+  <div class="head"><span class="w">Ба канал ва</span><br><span class="w">обунашудагон —</span><br><span class="w acc">фавран</span></div>
+  <div id="notifs">
+    <div class="card nf" style="left:110px; top:800px; width:860px; height:170px; padding:34px 40px; display:flex; gap:28px; align-items:center">
+      <div style="width:96px;height:96px;border-radius:24px;background:#2AABEE;flex:none"></div>
+      <div><div style="font-size:32px;font-weight:800">@xdilo1</div><div class="muted" style="font-size:30px">XAUUSD — LONG / BUY</div></div>
+      <div class="muted mono" style="margin-left:auto;font-size:24px">ҳозир</div>
+    </div>
+    <div class="card nf" style="left:110px; top:1000px; width:860px; height:170px; padding:34px 40px; display:flex; gap:28px; align-items:center">
+      <div style="width:96px;height:96px;border-radius:24px;background:#2AABEE;flex:none"></div>
+      <div><div style="font-size:32px;font-weight:800">Обуначӣ #1</div><div class="muted" style="font-size:30px">XAUUSD — LONG / BUY</div></div>
+      <div class="muted mono" style="margin-left:auto;font-size:24px">ҳозир</div>
+    </div>
+    <div class="card nf" style="left:110px; top:1200px; width:860px; height:170px; padding:34px 40px; display:flex; gap:28px; align-items:center">
+      <div style="width:96px;height:96px;border-radius:24px;background:#2AABEE;flex:none"></div>
+      <div><div style="font-size:32px;font-weight:800">Обуначӣ #2</div><div class="muted" style="font-size:30px">XAUUSD — LONG / BUY</div></div>
+      <div class="muted mono" style="margin-left:auto;font-size:24px">ҳозир</div>
+    </div>
+    <div class="card nf" style="left:110px; top:1400px; width:860px; height:170px; padding:34px 40px; display:flex; gap:28px; align-items:center">
+      <div style="width:96px;height:96px;border-radius:24px;background:#2AABEE;flex:none"></div>
+      <div><div style="font-size:32px;font-weight:800">Обуначӣ #3</div><div class="muted" style="font-size:30px">XAUUSD — LONG / BUY</div></div>
+      <div class="muted mono" style="margin-left:auto;font-size:24px">ҳозир</div>
+    </div>
+  </div>
+  <svg class="px" id="m4" viewBox="0 0 16 18" style="left:860px; top:1640px; width:128px; height:144px; color:#12A866; shape-rendering:crispEdges"><use href="#mascot"/></svg>
+</section>
+
+<!-- S5: summary tiles -->
+<section class="scene light" id="s5">
+  <div class="head"><span class="w">Як сигнал.</span> <span class="w">Як бот.</span><br><span class="w acc">Як сония.</span></div>
+  <div class="card tile" style="left:84px; top:820px; width:280px; height:300px; display:flex; flex-direction:column; align-items:center; justify-content:center">
+    <div style="font-size:150px; font-weight:800; line-height:1">1</div>
+    <div style="width:110px; height:8px; background:#111214; margin-top:22px"></div>
+  </div>
+  <div class="card tile" style="left:400px; top:820px; width:280px; height:300px; display:flex; flex-direction:column; align-items:center; justify-content:center">
+    <div style="width:140px;height:140px;border-radius:32px;background:#111214;display:flex;align-items:center;justify-content:center">
+      <svg viewBox="0 0 16 18" style="width:84px; height:94px; color:#12A866; shape-rendering:crispEdges"><use href="#mascot"/></svg>
+    </div>
+    <div style="font-size:34px; font-weight:800; margin-top:22px">Бот</div>
+  </div>
+  <div class="card tile" style="left:716px; top:820px; width:280px; height:300px; display:flex; align-items:center; justify-content:center">
+    <div class="mono" id="secs" style="font-size:92px; font-weight:800; color:#C98A00">0.00</div>
+  </div>
+  <div class="mono muted lab" style="position:absolute; left:84px; width:280px; top:1150px; text-align:center; font-size:28px">1 сигнал</div>
+  <div class="mono muted lab" style="position:absolute; left:400px; width:280px; top:1150px; text-align:center; font-size:28px">1 бот</div>
+  <div class="mono muted lab" style="position:absolute; left:716px; width:280px; top:1150px; text-align:center; font-size:28px">~1 сония</div>
+</section>
+
+<!-- S6: CTA -->
+<section class="scene gold" id="s6">
+  <div class="head" style="color:#111214"><span class="w">Сигналҳоро</span><br><span class="w">аввалин шуда гир</span></div>
+  <svg class="px" id="m6" viewBox="0 0 16 18" style="--eye:#F5B300; left:390px; top:640px; width:300px; height:338px; color:#111214; shape-rendering:crispEdges"><use href="#mascot"/></svg>
+  <div class="px" id="cta" style="left:90px; top:1110px; width:900px; height:200px; border-radius:100px; background:#111214; color:#F4F2EC; display:flex; align-items:center; justify-content:center; gap:26px; font-size:66px; font-weight:800">
+    <span style="display:inline-block;width:70px;height:70px;border-radius:50%;background:#2AABEE"></span>@xdilo1
+  </div>
+  <div class="px" id="sub" style="left:90px; top:1350px; width:900px; text-align:center; font-size:40px; font-weight:700">Дар Telegram обуна шав</div>
+  <div class="px" id="disc" style="left:90px; top:1700px; width:900px; text-align:center; font-size:26px; font-weight:500; opacity:.7">Савдо хатар дорад. Ин маслиҳати молиявӣ нест.</div>
+</section>
+
+<script>
+const S = [ // scene windows (seconds)
+  ["s1", 0.0, 3.6], ["s2", 3.6, 7.4], ["s3", 7.4, 11.6],
+  ["s4", 11.6, 15.0], ["s5", 15.0, 18.6], ["s6", 18.6, 23.0]
+];
+window.DURATION = 23.0;
+const EASE = "cubic-bezier(.2,.8,.2,1)";
+const $ = (q, r=document) => r.querySelector(q);
+const $$ = (q, r=document) => [...r.querySelectorAll(q)];
+function A(el, kf, start, dur, easing=EASE, composite="replace") {
+  el.animate(kf, { duration: dur*1000, delay: start*1000, fill: "both", easing, composite });
+}
+// scenes: hard cut with quick fade + slight scale
+S.forEach(([id, a, b], i) => {
+  const el = $("#"+id);
+  A(el, [{opacity:0},{opacity:1}], a, i===0?0.01:0.25, "linear");
+  if (i < S.length-1) el.animate([{opacity:1},{opacity:0}], {duration:1, delay:(b+0.25)*1000, fill:"forwards"});
+  // headline words
+  $$(".w", el).forEach((w, k) => A(w,
+    [{opacity:0, transform:"translateY(40px)", filter:"blur(8px)"},{opacity:1, transform:"none", filter:"blur(0)"}],
+    a + 0.15 + k*0.16, 0.55));
+});
+
+// S1
+A($("#m1"), [{transform:"translateY(-700px)"},{transform:"translateY(0)", offset:.7},{transform:"translateY(-40px)", offset:.85},{transform:"translateY(0)"}], 0.3, 1.0, "ease-in");
+A($("#m1floor"), [{transform:"scaleX(0)"},{transform:"scaleX(1)"}], 0.9, 0.5);
+A($("#m1"), [{transform:"scale(1,1)"},{transform:"scale(1.08,.9)"},{transform:"scale(1,1)"}], 1.0, 0.3, "ease-out", "add");
+const line = $("#chartline"); const L = 1100;
+line.style.strokeDasharray = L;
+A(line, [{strokeDashoffset:L},{strokeDashoffset:0}], 1.3, 1.8);
+
+// S2
+A($("#whcard"), [{opacity:0, transform:"translateY(80px) rotate(-3deg)"},{opacity:1, transform:"rotate(-1.5deg)"}], 3.9, 0.6);
+A($("#m2"), [{transform:"translateY(80px)", opacity:0},{transform:"none", opacity:1}], 4.3, 0.5);
+const JSON_TXT = `{
+  "symbol": "XAUUSD",
+  "direction": "LONG",
+  "entry": 2650.40,
+  "sl": 2645.10,
+  "tp1": 2653.00,
+  "timeframe": "1M"
+}`;
+
+// S3
+A($("#tgcard"), [{opacity:0, transform:"translateY(90px) scale(.96)"},{opacity:1, transform:"none"}], 7.7, 0.6);
+$$(".tl").forEach((l, k) => A(l, [{opacity:0, transform:"translateX(-30px)"},{opacity:1, transform:"none"}], 8.2 + k*0.18, 0.4));
+
+// S4
+$$(".nf").forEach((n, k) => A(n, [{opacity:0, transform:"translateX(1000px)"},{opacity:1, transform:"none"}], 12.3 + k*0.35, 0.5));
+A($("#m4"), [{transform:"translateY(0)"},{transform:"translateY(-30px)"},{transform:"translateY(0)"}], 12.3, 0.5, "ease-in-out", "add");
+A($("#m4"), [{transform:"translateY(0)"},{transform:"translateY(-30px)"},{transform:"translateY(0)"}], 13.2, 0.5, "ease-in-out", "add");
+
+// S5
+$$(".tile").forEach((t, k) => A(t, [{opacity:0, transform:"translateY(60px) scale(.9)"},{opacity:1, transform:"none"}], 15.4 + k*0.3, 0.5));
+$$(".lab").forEach((t, k) => A(t, [{opacity:0},{opacity:1}], 15.7 + k*0.3, 0.4));
+
+// S6
+A($("#m6"), [{transform:"scale(0) rotate(-20deg)"},{transform:"scale(1.1) rotate(4deg)", offset:.7},{transform:"none"}], 18.9, 0.6);
+A($("#cta"), [{opacity:0, transform:"translateY(60px)"},{opacity:1, transform:"none"}], 19.5, 0.5);
+A($("#cta"), [{transform:"scale(1)"},{transform:"scale(1.04)"},{transform:"scale(1)"}], 20.6, 0.6, "ease-in-out", "add");
+A($("#cta"), [{transform:"scale(1)"},{transform:"scale(1.04)"},{transform:"scale(1)"}], 21.6, 0.6, "ease-in-out", "add");
+A($("#sub"), [{opacity:0},{opacity:1}], 19.9, 0.4);
+A($("#disc"), [{opacity:0},{opacity:.7}], 20.2, 0.4);
+
+// deterministic seek
+window.seek = (t) => {
+  for (const a of document.getAnimations()) { a.pause(); a.currentTime = t*1000; }
+  // typed JSON
+  const p = Math.max(0, Math.min(1, (t - 4.6) / 1.8));
+  const n = Math.floor(JSON_TXT.length * p);
+  $("#json").textContent = JSON_TXT.slice(0, n) + (p < 1 && t > 4.4 && Math.floor(t*4)%2===0 ? "▍" : "");
+  // seconds counter
+  const q = Math.max(0, Math.min(1, (t - 16.1) / 0.9));
+  $("#secs").textContent = (0.94 * (1 - Math.pow(1-q, 3))).toFixed(2);
+};
+window.seek(0);
+</script>
+</body>
+</html>
