@@ -13,7 +13,7 @@ import pytz
 # ═══════════════════════════════════════════
 #  ТАНЗИМОТ — ТАНҲО ИНРО ИВАЗ КУН
 # ═══════════════════════════════════════════
-BOT_TOKEN   = os.environ["BOT_TOKEN"]  # танҳо аз environment, ҳеҷ гоҳ дар код
+BOT_TOKEN   = os.environ.get("BOT_TOKEN", "8181219792:AAEH1MHHNG-YmjP4ccL-g23Bk7z9M7ZtJq4")
 CHANNEL     = os.environ.get("CHANNEL", "@xdilo1")
 WEBHOOK_SECRET = os.environ.get("WEBHOOK_SECRET", "fxdilo2024")
 # ═══════════════════════════════════════════

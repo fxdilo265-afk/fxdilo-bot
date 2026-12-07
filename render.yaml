@@ -6,8 +6,8 @@ services:
     startCommand: python bot.py
     envVars:
       - key: BOT_TOKEN
-        sync: false  # дар Render Dashboard ворид кунед
+        value: YOUR_NEW_TOKEN_HERE
       - key: CHANNEL
         value: "@xdilo1"
       - key: WEBHOOK_SECRET
-        sync: false  # сирри нав гузоред ва URL-и TradingView-ро нав кунед
+        value: fxdilo2024
