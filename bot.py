@@ -2,8 +2,10 @@ import os
 import json
 import asyncio
 import logging
+import threading
+from collections import deque
 from datetime import datetime
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_from_directory
 from telegram import Bot, Update
 from telegram.ext import Application, CommandHandler, ContextTypes
 import pytz
@@ -11,7 +13,7 @@ import pytz
 # ═══════════════════════════════════════════
 #  ТАНЗИМОТ — ТАНҲО ИНРО ИВАЗ КУН
 # ═══════════════════════════════════════════
-BOT_TOKEN   = os.environ.get("BOT_TOKEN", "8181219792:AAEH1MHHNG-YmjP4ccL-g23Bk7z9M7ZtJq4")
+BOT_TOKEN   = os.environ["BOT_TOKEN"]  # танҳо аз environment, ҳеҷ гоҳ дар код
 CHANNEL     = os.environ.get("CHANNEL", "@xdilo1")
 WEBHOOK_SECRET = os.environ.get("WEBHOOK_SECRET", "fxdilo2024")
 # ═══════════════════════════════════════════
@@ -19,7 +21,14 @@ WEBHOOK_SECRET = os.environ.get("WEBHOOK_SECRET", "fxdilo2024")
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+BASE_DIR  = os.path.dirname(os.path.abspath(__file__))
+WEB_DIR   = os.path.join(BASE_DIR, "web")
+
 app_flask = Flask(__name__)
+
+# Сигналҳои охирин барои апликейшн (дар хотира, баъди restart тоза мешавад)
+recent_signals = deque(maxlen=100)
+signals_lock   = threading.Lock()
 
 # Обунашудагон — ҳар нафар ва ҷуфтҳояш
 subscribers = {}  # {user_id: {"pairs": ["XAUUSD", "EURUSD", ...], "name": "..."}}
@@ -109,6 +118,20 @@ def webhook():
         # Сигналро форматлаш
         msg = format_signal(data)
 
+        # Барои апликейшн нигоҳ дор
+        with signals_lock:
+            recent_signals.appendleft({
+                "symbol":    str(symbol).upper(),
+                "direction": str(direction).upper(),
+                "entry":     data.get("entry"),
+                "sl":        data.get("sl"),
+                "tp1":       data.get("tp1"),
+                "tp2":       data.get("tp2"),
+                "tp3":       data.get("tp3"),
+                "timeframe": data.get("timeframe", "1M"),
+                "time":      datetime.now(pytz.utc).isoformat(),
+            })
+
         # Gold — ба канал
         if "XAU" in symbol.upper() or "GOLD" in symbol.upper():
             asyncio.run(send_to_channel(msg))
@@ -121,6 +144,31 @@ def webhook():
     except Exception as e:
         logger.error(f"Хато: {e}")
         return jsonify({"status": "error", "message": str(e)}), 500
+
+
+# ═══════════════════════════════════════════
+#  АПЛИКЕЙШН (API + САҲИФА)
+# ═══════════════════════════════════════════
+
+@app_flask.route("/api/signals")
+def api_signals():
+    limit = request.args.get("limit", default=50, type=int)
+    with signals_lock:
+        items = list(recent_signals)[:max(1, min(limit, 100))]
+    resp = jsonify({"signals": items})
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
+@app_flask.route("/health")
+def health():
+    return jsonify({"status": "ok"})
+
+
+@app_flask.route("/")
+@app_flask.route("/app")
+def web_app():
+    return send_from_directory(WEB_DIR, "index.html")
 
 
 # ═══════════════════════════════════════════
@@ -251,10 +299,12 @@ def run_bot():
     application.run_polling()
 
 
-if __name__ == "__main__":
-    import threading
-    t = threading.Thread(target=run_bot)
-    t.daemon = True
-    t.start()
+def run_flask():
     port = int(os.environ.get("PORT", 5000))
-    app_flask.run(host="0.0.0.0", port=port)
+    app_flask.run(host="0.0.0.0", port=port, use_reloader=False)
+
+
+if __name__ == "__main__":
+    # Flask дар thread, бот дар main thread (run_polling event loop ва signal-ҳоро талаб мекунад)
+    threading.Thread(target=run_flask, daemon=True).start()
+    run_bot()

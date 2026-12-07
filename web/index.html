@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<title>FXDILO FAST SCALP</title>
+<style>
+  :root {
+    --bg: #0b0f14; --card: #131a22; --line: #1f2a36; --text: #e6edf3; --muted: #8b98a5;
+    --long: #22c55e; --short: #ef4444; --gold: #eab308; --accent: #38bdf8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.4 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { position: sticky; top: 0; z-index: 2; background: var(--bg);
+    padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
+  h1 { margin: 0; font-size: 18px; letter-spacing: .04em; }
+  h1 span { color: var(--gold); }
+  .status { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .status.err { color: var(--short); }
+  nav { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; }
+  nav button { flex: none; background: var(--card); color: var(--muted); border: 1px solid var(--line);
+    border-radius: 999px; padding: 6px 14px; font-size: 13px; }
+  nav button.on { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+  main { padding: 12px 12px 32px; display: grid; gap: 10px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--muted);
+    border-radius: 10px; padding: 12px 14px; }
+  .card.LONG { border-left-color: var(--long); }
+  .card.SHORT { border-left-color: var(--short); }
+  .top { display: flex; justify-content: space-between; align-items: baseline; }
+  .sym { font-weight: 700; font-size: 17px; }
+  .dir { font-weight: 700; font-size: 13px; }
+  .LONG .dir { color: var(--long); } .SHORT .dir { color: var(--short); }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 10px; margin-top: 10px; }
+  .grid div { font-variant-numeric: tabular-nums; }
+  .grid small { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; }
+  .meta { color: var(--muted); font-size: 12px; margin-top: 8px; }
+  .empty { color: var(--muted); text-align: center; padding: 48px 16px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>FXDILO <span>FAST SCALP</span></h1>
+  <div class="status" id="status">Боргирӣ…</div>
+  <nav id="tabs">
+    <button data-f="all" class="on">Ҳама</button>
+    <button data-f="gold">Gold</button>
+    <button data-f="forex">Forex</button>
+    <button data-f="crypto">Крипто</button>
+  </nav>
+</header>
+<main id="list"></main>
+<script>
+  const FOREX = ["EURUSD","GBPUSD","USDJPY","USDCHF","AUDUSD","USDCAD","NZDUSD"];
+  let filter = "all", signals = [];
+
+  function category(sym) {
+    if (sym.includes("XAU") || sym.includes("GOLD")) return "gold";
+    if (sym.endsWith("USDT") || sym.startsWith("BTC") || sym.startsWith("ETH")) return "crypto";
+    if (FOREX.some(p => sym.includes(p))) return "forex";
+    return "other";
+  }
+  function matches(sym) {
+    if (filter === "all") return true;
+    const c = category(sym);
+    return filter === "forex" ? (c === "forex" || c === "gold") : c === filter;
+  }
+  function esc(v) {
+    return v == null || v === "" ? "—" : String(v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  }
+  function fmtTime(iso) {
+    try {
+      return new Date(iso).toLocaleString("ru-RU", { timeZone: "Asia/Dushanbe",
+        hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
+    } catch (e) { return iso; }
+  }
+  function render() {
+    const items = signals.filter(s => matches(s.symbol));
+    const list = document.getElementById("list");
+    if (!items.length) { list.innerHTML = '<div class="empty">Ҳоло сигнал нест</div>'; return; }
+    list.innerHTML = items.map(s => {
+      const d = s.direction === "LONG" || s.direction === "SHORT" ? s.direction : "";
+      const label = d === "LONG" ? "LONG — BUY" : d === "SHORT" ? "SHORT — SELL" : esc(s.direction);
+      return `<div class="card ${d}">
+        <div class="top"><span class="sym">${esc(s.symbol)}</span><span class="dir">${label}</span></div>
+        <div class="grid">
+          <div><small>Entry</small>${esc(s.entry)}</div>
+          <div><small>Stop Loss</small>${esc(s.sl)}</div>
+          <div><small>TF</small>${esc(s.timeframe)}</div>
+          <div><small>TP1</small>${esc(s.tp1)}</div>
+          <div><small>TP2</small>${esc(s.tp2)}</div>
+          <div><small>TP3</small>${esc(s.tp3)}</div>
+        </div>
+        <div class="meta">${fmtTime(s.time)}</div>
+      </div>`;
+    }).join("");
+  }
+  async function load() {
+    const st = document.getElementById("status");
+    try {
+      const r = await fetch("/api/signals?limit=100", { cache: "no-store" });
+      if (!r.ok) throw new Error(r.status);
+      signals = (await r.json()).signals || [];
+      st.className = "status";
+      st.textContent = "Навсозӣ: " + new Date().toLocaleTimeString("ru-RU");
+      render();
+    } catch (e) {
+      st.className = "status err";
+      st.textContent = "Пайваст нашуд — кӯшиши дубора…";
+    }
+  }
+  document.getElementById("tabs").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
+    filter = b.dataset.f; render();
+  });
+  load();
+  setInterval(load, 15000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+</script>
+</body>
+</html>

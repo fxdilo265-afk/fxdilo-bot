@@ -1,0 +1,26 @@
+plugins {
+    id "com.android.application"
+}
+
+def appUrl = (project.findProperty("appUrl") ?: "https://fxdilo-bot.onrender.com").toString().replaceAll("/+\$", "")
+
+android {
+    namespace "com.fxdilo.app"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.fxdilo.app"
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+        buildConfigField "String", "APP_URL", "\"${appUrl}/app\""
+    }
+
+    buildFeatures { buildConfig true }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
