@@ -12,6 +12,17 @@ Reference format this skill reproduces (analysed from a 13.6 s sample):
 - Motion is minimal: static camera, blinks, small head moves, lip-sync. That is WHY the characters stay consistent. Do not ask the video model for big actions in dialogue shots.
 - Look: stylized 3D caricature (huge eyes, long nose, thin neck, exaggerated proportions), clay/felt skin texture, warm golden-hour light, local interior: ochre plaster walls, blue painted lower wall, wooden ceiling beams, carved wooden door, carpets and kurpacha cushions on the floor.
 
+Sample timeline (transcribed, Iranian colloquial Persian):
+| Time | Shot | Audio |
+|---|---|---|
+| 0.0-1.4 | Son close-up, worried, silent | music/room tone |
+| 1.4-3.4 | Father close-up, sad, silent | - |
+| 3.4-5.4 | Son close-up | "چی شده آقا جون؟" (What's wrong, dad?) |
+| 5.4-9.3 | Wide room, father sitting on kurpacha | "فکر کنم دیگه واقعا وقتشه که زن بگیری" (I think it's really time you got married) |
+| 9.3-10.8 | Son full body, one giant muscled arm (visual innuendo) | "چرا؟" (Why?) |
+| 10.8-13.6 | Two real-person laughing meme inserts | "ها ها ها" laugh |
+Lesson: 4 s of silent close-ups build tension, 3 short lines, the punchline is the image, not the words.
+
 ## Workflow (always in this order)
 
 1. **Script first.** 4-8 lines, each line max ~12 words (about 3-4 s of speech). Structure: setup (2-3 lines) -> escalation (1-2) -> punchline (visual or verbal) -> reaction. Write lines in Tajik as the user speaks; keep a Persian-script copy if a TTS voice needs it.
