@@ -13,6 +13,8 @@ TradingView → bot.py → канали Telegram (танҳо тилло)
 | Файл | Вазифа |
 |---|---|
 | `bot.py` | Сервер ва боти Telegram |
+| `signal_image.py` | Расми сигнал (Entry, SL, TP) барои Telegram |
+| `fonts/` | Шрифти Inter барои расм |
 | `web/index.html` | Саҳифаи сигналҳо |
 | `android/` | Апи Android, ки ҳамон саҳифаро мекушояд |
 | `.github/workflows/android.yml` | Сохтани APK дар GitHub |
