@@ -10,12 +10,19 @@ from telegram import Bot, Update
 from telegram.ext import Application, CommandHandler, ContextTypes
 import pytz
 
+def require_env(name):
+    value = os.environ.get(name, "").strip()
+    if not value:
+        raise SystemExit(f"{name} нест: онро дар Environment-и Render гузоред, на дар код")
+    return value
+
+
 # ═══════════════════════════════════════════
-#  ТАНЗИМОТ — ТАНҲО ИНРО ИВАЗ КУН
+#  ТАНЗИМОТ — дар Environment-и Render, НА дар код
 # ═══════════════════════════════════════════
-BOT_TOKEN   = os.environ.get("BOT_TOKEN", "8181219792:AAEH1MHHNG-YmjP4ccL-g23Bk7z9M7ZtJq4")
+BOT_TOKEN   = require_env("BOT_TOKEN")
 CHANNEL     = os.environ.get("CHANNEL", "@xdilo1")
-WEBHOOK_SECRET = os.environ.get("WEBHOOK_SECRET", "fxdilo2024")
+WEBHOOK_SECRET = require_env("WEBHOOK_SECRET")
 # ═══════════════════════════════════════════
 
 logging.basicConfig(level=logging.INFO)
