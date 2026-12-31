@@ -10,12 +10,22 @@ from telegram import Bot, Update
 from telegram.ext import Application, CommandHandler, ContextTypes
 import pytz
 
+import storage
+
+
+def require_env(name):
+    value = os.environ.get(name, "").strip()
+    if not value:
+        raise SystemExit(f"{name} нест. Онро дар Render → Environment гузор.")
+    return value
+
+
 # ═══════════════════════════════════════════
-#  ТАНЗИМОТ — ТАНҲО ИНРО ИВАЗ КУН
+#  ТАНЗИМОТ — дар Render → Environment, на дар код
 # ═══════════════════════════════════════════
-BOT_TOKEN   = os.environ.get("BOT_TOKEN", "8181219792:AAEH1MHHNG-YmjP4ccL-g23Bk7z9M7ZtJq4")
+BOT_TOKEN   = require_env("BOT_TOKEN")
 CHANNEL     = os.environ.get("CHANNEL", "@xdilo1")
-WEBHOOK_SECRET = os.environ.get("WEBHOOK_SECRET", "fxdilo2024")
+WEBHOOK_SECRET = require_env("WEBHOOK_SECRET")
 # ═══════════════════════════════════════════
 
 logging.basicConfig(level=logging.INFO)
@@ -89,7 +99,7 @@ async def send_to_subscribers(msg, symbol):
     """Ба ҳама обунашудагон мефиристад"""
     bot = Bot(token=BOT_TOKEN)
     sym = symbol.upper()
-    for user_id, info in subscribers.items():
+    for user_id, info in list(subscribers.items()):
         pairs = info.get("pairs", [])
         if "ALL" in pairs or sym in pairs:
             try:
@@ -175,12 +185,17 @@ def web_app():
 #  БОТ КОМАНДАҲО
 # ═══════════════════════════════════════════
 
+async def save(user_id):
+    await asyncio.to_thread(storage.save_subscriber, user_id, subscribers[user_id])
+
+
 async def cmd_start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user_id   = update.effective_user.id
     user_name = update.effective_user.first_name
 
     if user_id not in subscribers:
         subscribers[user_id] = {"pairs": [], "name": user_name}
+        await save(user_id)
 
     msg = (
         f"👋 Салом, <b>{user_name}</b>!\n\n"
@@ -203,6 +218,7 @@ async def cmd_gold(update: Update, context: ContextTypes.DEFAULT_TYPE):
         subscribers[user_id] = {"pairs": [], "name": update.effective_user.first_name}
     if "XAUUSD" not in subscribers[user_id]["pairs"]:
         subscribers[user_id]["pairs"].append("XAUUSD")
+    await save(user_id)
     await update.message.reply_text("✅ <b>XAUUSD (Gold)</b> сигнал фаъол шуд!", parse_mode="HTML")
 
 
@@ -214,6 +230,7 @@ async def cmd_forex(update: Update, context: ContextTypes.DEFAULT_TYPE):
     for p in forex_pairs:
         if p not in subscribers[user_id]["pairs"]:
             subscribers[user_id]["pairs"].append(p)
+    await save(user_id)
     await update.message.reply_text("✅ <b>Ҳама Forex</b> сигнал фаъол шуд!", parse_mode="HTML")
 
 
@@ -225,12 +242,14 @@ async def cmd_crypto(update: Update, context: ContextTypes.DEFAULT_TYPE):
     for p in crypto_pairs:
         if p not in subscribers[user_id]["pairs"]:
             subscribers[user_id]["pairs"].append(p)
+    await save(user_id)
     await update.message.reply_text("✅ <b>Ҳама Крипто</b> сигнал фаъол шуд!", parse_mode="HTML")
 
 
 async def cmd_all(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user_id = update.effective_user.id
     subscribers[user_id] = {"pairs": ["ALL"], "name": update.effective_user.first_name}
+    await save(user_id)
     await update.message.reply_text("✅ <b>Ҳама сигналҳо</b> фаъол шуд!", parse_mode="HTML")
 
 
@@ -257,6 +276,7 @@ async def cmd_pair(update: Update, context: ContextTypes.DEFAULT_TYPE):
         subscribers[user_id] = {"pairs": [], "name": update.effective_user.first_name}
     if cmd not in subscribers[user_id]["pairs"]:
         subscribers[user_id]["pairs"].append(cmd)
+    await save(user_id)
     await update.message.reply_text(f"✅ <b>{cmd}</b> фаъол шуд!", parse_mode="HTML")
 
 
@@ -274,6 +294,7 @@ async def cmd_stop(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user_id = update.effective_user.id
     if user_id in subscribers:
         subscribers[user_id]["pairs"] = []
+        await save(user_id)
     await update.message.reply_text("⛔ Ҳама сигналҳо қатъ шуд.\n/start — дубора оғоз кун", parse_mode="HTML")
 
 
@@ -305,6 +326,7 @@ def run_flask():
 
 
 if __name__ == "__main__":
+    subscribers.update(storage.load_subscribers())
     # Flask дар thread, бот дар main thread (run_polling event loop ва signal-ҳоро талаб мекунад)
     threading.Thread(target=run_flask, daemon=True).start()
     run_bot()
