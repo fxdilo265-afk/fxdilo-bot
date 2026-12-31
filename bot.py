@@ -10,6 +10,8 @@ from telegram import Bot, Update
 from telegram.ext import Application, CommandHandler, ContextTypes
 import pytz
 
+from signal_image import draw_signal
+
 # ═══════════════════════════════════════════
 #  ТАНЗИМОТ — ТАНҲО ИНРО ИВАЗ КУН
 # ═══════════════════════════════════════════
@@ -75,17 +77,37 @@ def format_signal(data):
     return msg
 
 
-async def send_to_channel(msg):
+def make_photo(data):
+    """Расми сигнал. Агар кашида нашавад, None: сигнал бо матн меравад"""
+    try:
+        now = datetime.now(pytz.timezone("Asia/Dushanbe")).strftime("%H:%M  %d.%m.%Y")
+        return draw_signal(data, f"{data.get('timeframe', '1M')}  •  {now}")
+    except Exception as e:
+        logger.error(f"Расм кашида нашуд: {e}")
+        return None
+
+
+async def send_signal(bot, chat_id, msg, photo):
+    """Акс бо матн, ва агар акс нагузарад, танҳо матн.
+
+    Барои гирандаи навбатӣ file_id-ро бармегардонад, то акс аз нав бор нашавад.
+    """
+    if photo:
+        try:
+            sent = await bot.send_photo(chat_id=chat_id, photo=photo, caption=msg, parse_mode="HTML")
+            return sent.photo[-1].file_id
+        except Exception as e:
+            logger.error(f"Акс ба {chat_id} нарафт, матн меравад: {e}")
+    await bot.send_message(chat_id=chat_id, text=msg, parse_mode="HTML")
+    return photo
+
+
+async def send_to_channel(msg, photo=None):
     """Ба канал мефиристад"""
-    bot = Bot(token=BOT_TOKEN)
-    await bot.send_message(
-        chat_id=CHANNEL,
-        text=msg,
-        parse_mode="HTML"
-    )
+    return await send_signal(Bot(token=BOT_TOKEN), CHANNEL, msg, photo)
 
 
-async def send_to_subscribers(msg, symbol):
+async def send_to_subscribers(msg, symbol, photo=None):
     """Ба ҳама обунашудагон мефиристад"""
     bot = Bot(token=BOT_TOKEN)
     sym = symbol.upper()
@@ -93,11 +115,7 @@ async def send_to_subscribers(msg, symbol):
         pairs = info.get("pairs", [])
         if "ALL" in pairs or sym in pairs:
             try:
-                await bot.send_message(
-                    chat_id=user_id,
-                    text=msg,
-                    parse_mode="HTML"
-                )
+                photo = await send_signal(bot, user_id, msg, photo)
             except Exception as e:
                 logger.error(f"Хато ба {user_id}: {e}")
 
@@ -117,6 +135,7 @@ def webhook():
 
         # Сигналро форматлаш
         msg = format_signal(data)
+        photo = make_photo(data)
 
         # Барои апликейшн нигоҳ дор
         with signals_lock:
@@ -134,10 +153,10 @@ def webhook():
 
         # Gold — ба канал
         if "XAU" in symbol.upper() or "GOLD" in symbol.upper():
-            asyncio.run(send_to_channel(msg))
+            photo = asyncio.run(send_to_channel(msg, photo))
 
         # Ба ҳама обунашудагон
-        asyncio.run(send_to_subscribers(msg, symbol))
+        asyncio.run(send_to_subscribers(msg, symbol, photo))
 
         return jsonify({"status": "ok"}), 200
 
