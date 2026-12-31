@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="tg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Дастаи FXDILO</title>
+<style>
+:root{--bg:#050714;--card:#0c1130;--line:#1c2656;--blue:#1e6bff;--soft:#93a4d8;--text:#f3f6ff;--wait:#ffb020;--ok:#3ddc97}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 "Segoe UI",system-ui,sans-serif;padding:24px 16px}
+main{max-width:1240px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+h1{font-size:24px;margin:0}h2{font-size:18px;margin:32px 0 12px}
+.soft{color:var(--soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.boss{max-width:460px;margin:20px auto 0}
+.stem{width:2px;height:24px;background:var(--line);margin:auto}
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(218px,1fr));gap:12px;border-top:2px solid var(--line);padding-top:14px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center}
+.name{font-weight:650}
+.tag{font-size:13px;white-space:nowrap;color:var(--soft)}
+.tag::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#46527f;margin-right:6px}
+.work{border-color:var(--blue);background:#0d1a4a}.work .tag{color:#a9c6ff}.work .tag::before{background:var(--blue);animation:p 1.2s infinite}
+.wait{border-color:var(--wait)}.wait .tag{color:var(--wait)}.wait .tag::before{background:var(--wait)}
+@keyframes p{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.role{font-size:14px;color:var(--soft)}
+.now{margin-top:8px;font-size:14px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.board h3{margin:0 0 8px;font-size:14px;color:var(--soft);font-weight:600}
+.v{border-top:1px solid var(--line);padding:8px 0;font-size:14px;overflow-wrap:anywhere}
+ul{list-style:none;margin:0;padding:0}li{display:flex;gap:12px;padding:5px 0;font-size:14px}li span:last-child{overflow-wrap:anywhere;min-width:0}
+time{color:var(--soft);font-variant-numeric:tabular-nums}
+@media(max-width:800px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body><main>
+<header><h1>Дастаи FXDILO</h1><div id="sum" class="soft" role="status">Пайваст мешавад…</div></header>
+<div id="boss"></div><div class="stem"></div><div id="team" class="team"></div>
+<h2>Видеоҳо</h2><div id="board" class="board"></div>
+<h2>Корҳои охирин</h2><div class="card"><ul id="log"></ul></div>
+</main><script>
+const TEAM=[["analyst","Таҳлилгар","рақамҳо, вақти беҳтарин"],["scout","Ҷустуҷӯгар","тренд ва мавзӯъҳо"],["ideas","Идеяёб","як идея дар рӯз"],["writer","Сенарист","гап, сабк, мусиқӣ"],["editor","Мантажгар","эдити видео"],["checker","Санҷишгар","чашм ва гӯш"],["forecaster","Баҳогир","баҳо 0–100"],["publisher","Нашркунанда","матн ва шабакаҳо"],["inbox","Мизоҷон","комментҳо"]];
+const STAGES=[["idea","Идея"],["ssenariya","Сенария"],["sabt","Сабт: кори шумо"],["montaj","Мантаж"],["sanjish","Санҷиш ва баҳо"],["tasdiq","Тасдиқ: кори шумо"],["nashr","Нашр шуд"],["tahlil","Таҳлил шуд"]];
+const EV={SubagentStart:"кор сар кард",SubagentStop:"тамом кард",UserPromptSubmit:"супориши нав гирифт",Stop:"ҷавоб дод",PermissionRequest:"иҷозат мепурсад"};
+const $=i=>document.getElementById(i),names={boss:"Роҳбар"};TEAM.forEach(t=>names[t[0]]=t[1]);
+function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
+function dur(s){s=Math.max(0,Math.round(s));return s<60?s+" с":Math.floor(s/60)+" дақ"}
+function card(id,name,role,a,now){const s=a?a.status:"idle",c=el("div","card "+s),top=el("div","top");
+ top.append(el("span","name",name+(a&&a.count>1?" ×"+a.count:"")),el("span","tag",s=="work"?"кор мекунад, "+dur(now-a.since):s=="wait"?"шуморо интизор":"озод"));
+ c.append(top,el("div","role",role));
+ const t=a&&(s=="idle"?a.result:a.text);if(t)c.append(el("div","now",t));return c}
+async function tick(){try{const d=await(await fetch("/state")).json(),A=d.agents;
+ $("boss").replaceChildren(Object.assign(card("boss","Роҳбар","шумо танҳо бо ӯ гап мезанед",A.boss,d.now),{}));$("boss").firstChild.classList.add("boss");
+ const extra=Object.keys(A).filter(k=>!names[k]&&A[k].status!="idle").map(k=>[k,k,"агенти иловагӣ"]);
+ $("team").replaceChildren(...TEAM.concat(extra).map(t=>card(...t,A[t[0]],d.now)));
+ $("board").replaceChildren(...STAGES.map(([k,n])=>{const c=el("div","card"),v=d.videos.filter(x=>x.marhila==k);c.append(el("h3","",n+" · "+v.length));
+  v.forEach(x=>c.append(el("div","v",x.nom+(x.baho!=null?" · "+x.baho+"/100":"")+(x.hisob?" · "+x.hisob:""))));return c}));
+ $("log").replaceChildren(...(d.log.length?d.log.map(r=>{const li=el("li"),t=new Date(r.t*1000);li.append(el("time","",t.toTimeString().slice(0,5)),el("span","",(names[r.a]||r.a)+": "+(EV[r.e]||r.x)));return li}):[el("li","soft","Ҳоло кор нест. Дар Claude /team нависед.")]));
+ const w=Object.values(A).filter(a=>a.status=="work").length,q=Object.values(A).filter(a=>a.status=="wait").length;
+ $("sum").textContent=d.error||(q?q+" агент шуморо интизор аст":w?w+" агент кор мекунад":"Ҳама озод");
+}catch(e){$("sum").textContent="Экран аз даст рафт: PANEL.bat-ро кушоед"}}
+tick();setInterval(tick,1500);
+</script></body></html>

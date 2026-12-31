@@ -3,3 +3,5 @@ __pycache__/
 .env
 check/
 media/
+tools/panel/*.jsonl
+tools/panel/korho.json
