@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "ask": [
+      "mcp__vidIQ__vidiq_social_post_publish",
+      "mcp__vidIQ__vidiq_reply_to_comment",
+      "mcp__vidIQ__vidiq_youtube_comment_remove",
+      "mcp__vidIQ__vidiq_update_video",
+      "mcp__vidIQ__vidiq_update_video_thumbnail",
+      "mcp__vidIQ__vidiq_social_account_remove",
+      "mcp__Picsart_Media_Studio__picsart_social_publish"
+    ]
+  }
+}
